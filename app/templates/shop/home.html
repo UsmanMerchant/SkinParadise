@@ -1,0 +1,44 @@
+{% extends "shop/base.html" %}
+{% from "shop/_card.html" import card with context %}
+{% block content %}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1>{{ site.hero_title }}</h1>
+      <p>{{ site.hero_text }}</p>
+      <a class="button light" href="{{ url_for('shop.catalogue') }}">Browse products</a>
+    </div>
+    <div class="arch"><img src="{{ asset('img/hero.svg') }}" alt="Illustration of bar soaps, an oil bottle and a shampoo bottle among leaves" width="480" height="560"></div>
+  </div>
+</section>
+
+{% if nav_categories %}
+<section class="wrap section">
+  <h2>Shop by category</h2>
+  <ul class="categories">
+    {% for c in nav_categories %}
+    <li><a href="{{ url_for('shop.category', slug=c.slug) }}">
+      <span class="round">{% if covers.get(c.id) %}<img src="{{ url_for('shop.media', name=covers[c.id] ~ '-small.webp') }}" alt="" loading="lazy">{% else %}<span aria-hidden="true">{{ c.name[0] }}</span>{% endif %}</span>
+      <span><strong>{{ c.name }}</strong>{% if c.description %}<small>{{ c.description }}</small>{% endif %}</span>
+    </a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="wrap section">
+  <h2>{% if featured %}Our picks{% else %}Products are coming soon{% endif %}</h2>
+  <ul class="grid">{% for p in featured %}{{ card(p) }}{% endfor %}</ul>
+</section>
+
+<section class="how">
+  <div class="wrap">
+    <h2>How ordering works</h2>
+    <ol>
+      <li><strong>Choose your products</strong><span>Add them to your order list.</span></li>
+      <li><strong>Send it on WhatsApp</strong><span>The message is written for you. Check it and press send.</span></li>
+      <li><strong>We confirm your order</strong><span>{{ site.delivery_note }}</span></li>
+    </ol>
+  </div>
+</section>
+{% endblock %}

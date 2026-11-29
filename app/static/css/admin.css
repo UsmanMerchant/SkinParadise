@@ -1,0 +1,31 @@
+*{box-sizing:border-box}
+body{margin:0;background:#eef5f0;color:#17302a;font:1rem/1.5 system-ui,sans-serif}
+header{background:#17463a}
+nav{display:flex;flex-wrap:wrap;max-width:720px;margin:auto;padding:6px 8px}
+nav a{color:#fff;text-decoration:none;padding:10px}
+main{max-width:720px;margin:auto;padding:16px;overflow-wrap:anywhere}
+h1{font-size:1.5rem}h2{font-size:1.1rem;margin:0}
+a{color:#17463a}
+.box{background:#fff;border-radius:12px;padding:16px;margin:0 0 16px;display:grid;gap:14px}
+details.box{display:block}details form{display:grid;gap:12px;margin-top:12px}summary{cursor:pointer;font-weight:600}
+label{display:grid;gap:4px;font-weight:600;min-width:0}
+small{font-weight:400;color:#52665f;display:block}
+input,textarea,select{width:100%;font:inherit;padding:10px;border:1px solid #9db8aa;border-radius:8px;background:#fff}
+label.check{display:flex;align-items:center;gap:10px;font-weight:400}.check input{width:20px;height:20px;flex:none}
+button,.button{font:600 1rem system-ui,sans-serif;background:#17463a;color:#fff;border:0;border-radius:8px;padding:11px 18px;cursor:pointer;text-decoration:none}
+.danger{background:#a82a58}
+fieldset{border:1px solid #d3e2d9;border-radius:8px;display:grid;gap:12px;min-width:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.photos{display:flex;flex-wrap:wrap;gap:12px}.photos img{width:110px;height:110px;object-fit:cover;border-radius:8px}
+.title{display:flex;justify-content:space-between;align-items:center}
+.inline{display:flex;gap:8px;margin-bottom:12px}.inline button{flex:none}
+.list{list-style:none;padding:0}
+.list li{display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:10px;margin-bottom:8px}
+.list div{flex:1;min-width:0}.list a{font-weight:600}
+.list img,.noimg{width:56px;height:56px;border-radius:8px;object-fit:cover;flex:none}
+.noimg{background:#f7d9e1;font-size:.65rem;display:grid;place-items:center;text-align:center}
+.chip{padding:6px 10px;font-size:.8rem;border-radius:99px}.chip.on{background:#d5eedd;color:#0d5a31}.chip.off{background:#f7d9e1;color:#7c2446}
+.flash{padding:12px;border-radius:8px;background:#d5eedd}.flash.error{background:#f7d9e1}
+.todo{background:#fff4d8}
+:focus-visible{outline:3px solid #f2b544;outline-offset:2px}
+@media(max-width:480px){.two{grid-template-columns:1fr}}

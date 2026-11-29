@@ -1,0 +1,22 @@
+{% extends "shop/base.html" %}
+{% from "shop/_card.html" import card with context %}
+{% set heading = category.name if category else ('Search results' if q else 'All products') %}
+{% block title %}{{ heading }}{% endblock %}
+{% block description %}{{ category.description if category and category.description else site.hero_text }}{% endblock %}
+{% block content %}
+<section class="wrap section">
+  <h1>{{ heading }}</h1>
+  {% if category and category.description %}<p class="intro">{{ category.description }}</p>{% endif %}
+  <form class="search" action="{{ url_for('shop.catalogue') }}" role="search">
+    <label class="sr" for="q">Search products</label>
+    <input id="q" type="search" name="q" value="{{ q }}" placeholder="Search products" maxlength="80">
+    <button class="button">Search</button>
+  </form>
+  {% if products %}
+  <ul class="grid">{% for p in products %}{{ card(p) }}{% endfor %}</ul>
+  {% else %}
+  <p>{% if q %}Nothing matched “{{ q }}”. Try a shorter word.{% else %}No products here yet.{% endif %}
+     <a href="{{ url_for('shop.catalogue') }}">See all products</a></p>
+  {% endif %}
+</section>
+{% endblock %}

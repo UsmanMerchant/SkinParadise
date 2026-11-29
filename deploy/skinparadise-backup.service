@@ -1,0 +1,7 @@
+[Unit]
+Description=Skinparadise backup
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/skinparadise/deploy/backup.py
+Nice=10

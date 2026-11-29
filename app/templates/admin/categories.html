@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<h1>Categories</h1>
+<form method="post" class="box">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <h2>Add a category</h2>
+  <label>Name <input name="name" required maxlength="60" placeholder="Creams"></label>
+  <label>Short description <input name="description" maxlength="200"></label>
+  <label>Sort order <input name="position" type="number" value="{{ categories|length }}"></label>
+  <button>Add category</button>
+</form>
+{% for c in categories %}
+<details class="box"><summary>{{ c.name }} ({{ c.total }} product{{ '' if c.total == 1 else 's' }}){% if not c.visible %}, hidden{% endif %}</summary>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ c.id }}">
+    <label>Name <input name="name" value="{{ c.name }}" required maxlength="60"></label>
+    <label>Short description <input name="description" value="{{ c.description }}" maxlength="200"></label>
+    <label>Sort order <input name="position" type="number" value="{{ c.position }}"></label>
+    <label class="check"><input type="checkbox" name="visible" {% if c.visible %}checked{% endif %}> Show in the shop</label>
+    <button>Save category</button>
+  </form>
+  {% if not c.total %}<form method="post" action="{{ url_for('admin.delete_category', cat_id=c.id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="danger">Delete category</button></form>{% endif %}
+</details>
+{% endfor %}
+{% endblock %}

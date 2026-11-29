@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{% block title %}Admin{% endblock %} | Skinparadise admin</title>
+  <link rel="icon" href="{{ asset('img/icon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+</head>
+<body>
+  {% if session.admin %}
+  <header>
+    <nav>
+      <a href="{{ url_for('admin.dashboard') }}">Products</a>
+      <a href="{{ url_for('admin.category_list') }}">Categories</a>
+      <a href="{{ url_for('admin.page_list') }}">Pages</a>
+      <a href="{{ url_for('admin.shop_settings') }}">Settings</a>
+      <a href="{{ url_for('admin.account') }}">Account</a>
+      <a href="{{ url_for('shop.home') }}" target="_blank">View shop</a>
+    </nav>
+  </header>
+  {% endif %}
+  <main>
+    {% for kind, message in get_flashed_messages(with_categories=true) %}<p class="flash {{ kind }}" role="alert">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

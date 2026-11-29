@@ -1,0 +1,29 @@
+{% macro card(p) %}
+<li class="card">
+  <a href="{{ url_for('shop.product', slug=p.slug) }}">
+    <span class="frame">
+      {% if p.image %}<img src="{{ url_for('shop.media', name=p.image ~ '-small.webp') }}" alt="" loading="lazy">
+      {% else %}<img class="placeholder" src="{{ asset('img/placeholder.svg') }}" alt="" loading="lazy">{% endif %}
+    </span>
+    <span class="card-name">{{ p.name }}</span>
+    <span class="card-size">{{ p.size }}</span>
+  </a>
+  <div class="card-foot">
+    {{ price(p) }}
+    {{ add_button(p) }}
+  </div>
+</li>
+{% endmacro %}
+
+{% macro price(p) %}
+<p class="price">
+  {% if p.price is not none %}<strong>{{ p.price|money }}</strong>
+    {% if p.mrp and p.mrp > p.price %}<s><span class="sr">MRP </span>{{ p.mrp|money }}</s>{% endif %}
+  {% else %}<span>Ask for price</span>{% endif %}
+</p>
+{% endmacro %}
+
+{% macro add_button(p) %}
+{% if p.in_stock %}<button type="button" class="button small" data-add="{{ p.id }}" data-name="{{ p.name }}" hidden>Add<span class="sr"> {{ p.name }}</span></button>
+{% else %}<span class="sold-out">Out of stock</span>{% endif %}
+{% endmacro %}

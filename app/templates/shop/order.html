@@ -1,0 +1,31 @@
+{% extends "shop/base.html" %}
+{% block title %}Your order list{% endblock %}
+{% block content %}
+<section class="wrap page order">
+  <h1>Your order list</h1>
+  <noscript><p>Turn on JavaScript to build an order list.{% if site.whatsapp %} You can also <a href="https://wa.me/{{ site.whatsapp }}">message us on WhatsApp</a>.{% endif %}</p></noscript>
+  <p data-loading>Loading your list…</p>
+  <div data-empty hidden>
+    <p>Your list is empty.</p>
+    <p><a class="button" href="{{ url_for('shop.catalogue') }}">Browse products</a></p>
+  </div>
+  <div data-filled hidden>
+    <p class="notice" data-notice hidden></p>
+    <ul class="lines-list" data-items></ul>
+    <p class="total"><span data-total-label>Total</span> <strong data-total></strong></p>
+    <p class="note">{{ site.delivery_note }}</p>
+    <form data-order-form>
+      <label>Your name <input name="name" autocomplete="name" maxlength="60" required></label>
+      <label>Area and PIN code <input name="area" autocomplete="postal-code" maxlength="100" required></label>
+      <label>Note (optional) <textarea name="note" rows="3" maxlength="300"></textarea></label>
+      {% if site.whatsapp %}
+      <button class="button whatsapp">Send order on WhatsApp</button>
+      <p class="note">WhatsApp opens with your order written out. Press send there. Your order is final once we confirm it.</p>
+      {% else %}
+      <p class="notice">Online ordering isn’t set up yet. Please check back soon.</p>
+      {% endif %}
+      <p data-sent hidden>If you sent the message, we’ll reply on WhatsApp. <button type="button" class="link" data-clear>Clear this list</button></p>
+    </form>
+  </div>
+</section>
+{% endblock %}

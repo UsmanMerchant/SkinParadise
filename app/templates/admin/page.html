@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ page.title }}{% endblock %}
+{% block content %}
+<h1>Edit page</h1>
+<form method="post" class="box">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <label>Title <input name="title" value="{{ page.title }}" required maxlength="80"></label>
+  <label>Text <textarea name="body" rows="18" maxlength="20000">{{ page.body }}</textarea><small>Start a line with “## ” for a heading or “- ” for a list. Leave a blank line between paragraphs.</small></label>
+  <button>Save page</button>
+</form>
+{% endblock %}

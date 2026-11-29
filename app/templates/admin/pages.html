@@ -1,0 +1,6 @@
+{% extends "admin/base.html" %}
+{% block title %}Pages{% endblock %}
+{% block content %}
+<h1>Pages</h1>
+<ul class="list">{% for p in pages %}<li><div><a href="{{ url_for('admin.edit_page', slug=p.slug) }}">{{ p.title }}</a>{% if '[' in p.body %}<small>Has [bracketed] text to fill in</small>{% endif %}</div></li>{% endfor %}</ul>
+{% endblock %}

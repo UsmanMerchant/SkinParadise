@@ -1,0 +1,20 @@
+{% extends "admin/base.html" %}
+{% block title %}Products{% endblock %}
+{% block content %}
+{% if todo %}<div class="box todo"><h2>Before you launch</h2><ul>{% for text, url in todo %}<li><a href="{{ url }}">{{ text }}</a></li>{% endfor %}</ul></div>{% endif %}
+<div class="title"><h1>Products</h1><a class="button" href="{{ url_for('admin.edit_product') }}">Add product</a></div>
+<form class="inline"><input type="search" name="q" value="{{ q }}" placeholder="Search by name" aria-label="Search by name"><button>Search</button></form>
+<ul class="list">
+{% for p in products %}
+  <li>
+    {% if p.image %}<img src="{{ url_for('shop.media', name=p.image ~ '-small.webp') }}" alt="">{% else %}<span class="noimg">No photo</span>{% endif %}
+    <div><a href="{{ url_for('admin.edit_product', product_id=p.id) }}">{{ p.name }}</a>
+      <small>{{ p.category_name }}, {{ p.price|money or 'no price' }}{% if not p.visible or not p.category_visible %}, hidden{% endif %}</small></div>
+    <form method="post" action="{{ url_for('admin.toggle_stock', product_id=p.id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <button class="chip {{ 'on' if p.in_stock else 'off' }}" title="Tap to change">{{ 'In stock' if p.in_stock else 'Out of stock' }}</button>
+    </form>
+  </li>
+{% else %}<li>No products found.</li>{% endfor %}
+</ul>
+{% endblock %}

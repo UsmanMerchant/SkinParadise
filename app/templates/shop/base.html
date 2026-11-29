@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site.tagline }}{% endblock %} | Skinparadise</title>
+  <meta name="description" content="{% block description %}{{ site.hero_text }}{% endblock %}">
+  <meta property="og:site_name" content="Skinparadise">
+  <meta property="og:title" content="{{ self.title() }}">
+  <meta property="og:description" content="{{ self.description() }}">
+  <meta property="og:image" content="{% block og_image %}{{ full_url(url_for('static', filename='img/share.png')) }}{% endblock %}">
+  <meta name="theme-color" content="#17463a">
+  {% if request.endpoint and request.endpoint != 'shop.order' %}<link rel="canonical" href="{{ full_url(request.path) }}">{% else %}<meta name="robots" content="noindex">{% endif %}
+  {% if site.logo %}<link rel="icon" href="{{ url_for('shop.media', name=site.logo) }}" type="image/webp">{% else %}<link rel="icon" href="{{ asset('img/icon.svg') }}" type="image/svg+xml">{% endif %}
+  <link rel="preload" href="{{ url_for('static', filename='fonts/fraunces-latin-500-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ asset('css/shop.css') }}">
+  <script src="{{ asset('js/shop.js') }}" defer></script>
+</head>
+<body data-api="{{ url_for('shop.api_products') }}" data-whatsapp="{{ site.whatsapp }}">
+  <a class="skip" href="#main">Skip to content</a>
+  {% if site.announcement %}<p class="announcement">{{ site.announcement }}</p>{% endif %}
+  <header class="header">
+    <div class="wrap header-row">
+      <a class="logo" href="{{ url_for('shop.home') }}">
+        {% if site.logo %}<img class="{{ 'logo-full' if site.logo_has_name else 'logo-mark' }}" src="{{ url_for('shop.media', name=site.logo) }}" alt="{{ 'Skinparadise' if site.logo_has_name else '' }}">{% if not site.logo_has_name %}Skinparadise{% endif %}
+        {% else %}<img src="{{ asset('img/icon.svg') }}" alt="" width="34" height="34">Skinparadise{% endif %}
+      </a>
+      <a class="order-link" href="{{ url_for('shop.order') }}">Order list <span class="count" data-count>0</span></a>
+    </div>
+    <nav class="wrap nav" aria-label="Products">
+      <a href="{{ url_for('shop.catalogue') }}" {% if request.endpoint == 'shop.catalogue' %}aria-current="page"{% endif %}>All products</a>
+      {% for c in nav_categories %}
+      <a href="{{ url_for('shop.category', slug=c.slug) }}" {% if request.path == url_for('shop.category', slug=c.slug) %}aria-current="page"{% endif %}>{{ c.name }}</a>
+      {% endfor %}
+      <a href="{{ url_for('shop.page', slug='about') }}">About</a>
+    </nav>
+  </header>
+
+  <main id="main">{% block content %}{% endblock %}</main>
+
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="logo">Skinparadise</p>
+        <p>{{ site.tagline }}</p>
+      </div>
+      <ul>
+        {% for pg in nav_pages %}<li><a href="{{ url_for('shop.page', slug=pg.slug) }}">{{ pg.title }}</a></li>{% endfor %}
+      </ul>
+      <ul>
+        {% if site.whatsapp %}<li><a href="https://wa.me/{{ site.whatsapp }}" rel="noopener" target="_blank">WhatsApp us</a></li>{% endif %}
+        {% if site.phone %}<li><a href="tel:{{ site.phone|replace(' ', '') }}">{{ site.phone }}</a></li>{% endif %}
+        {% if site.email %}<li><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>{% endif %}
+        {% if site.instagram %}<li><a href="https://www.instagram.com/{{ site.instagram }}/" rel="noopener" target="_blank">Instagram</a></li>{% endif %}
+        {% if site.address %}<li class="lines">{{ site.address }}</li>{% endif %}
+      </ul>
+    </div>
+    {% if site.business_details %}<p class="wrap business lines">{{ site.business_details }}</p>{% endif %}
+  </footer>
+
+  {% if site.whatsapp and request.endpoint != 'shop.order' %}
+  <a class="chat" target="_blank" rel="noopener"
+     href="https://wa.me/{{ site.whatsapp }}?text={{ 'Hello Skinparadise, I have a question.'|urlencode }}">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
+    Chat with us
+  </a>
+  {% endif %}
+  <div class="toast" role="status" data-toast hidden></div>
+</body>
+</html>

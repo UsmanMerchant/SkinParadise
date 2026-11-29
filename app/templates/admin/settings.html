@@ -1,0 +1,29 @@
+{% extends "admin/base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+<form method="post" action="{{ url_for('admin.logo') }}" enctype="multipart/form-data" class="box">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <h2>Logo</h2>
+  {% if form.logo %}<img src="{{ url_for('shop.media', name=form.logo) }}" alt="Current logo" style="max-height:80px;max-width:100%;justify-self:start">{% endif %}
+  <label>Upload a logo <input type="file" name="logo" accept="image/png,image/jpeg,image/webp"><small>A PNG with a transparent background works best. It sits on a white header.</small></label>
+  <label class="check"><input type="checkbox" name="has_name" {% if form.logo_has_name %}checked{% endif %}> My logo already includes the name “Skinparadise”</label>
+  {% if form.logo %}<label class="check"><input type="checkbox" name="remove"> Remove my logo and use the original</label>{% endif %}
+  <button>Save logo</button>
+</form>
+<form method="post" class="box">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <label>WhatsApp number for orders <input name="whatsapp" value="{{ form.whatsapp }}" inputmode="tel" placeholder="91XXXXXXXXXX"><small>Country code first. Send yourself a test order after saving.</small></label>
+  <label>Tagline <input name="tagline" value="{{ form.tagline }}"></label>
+  <label>Home page heading <input name="hero_title" value="{{ form.hero_title }}"></label>
+  <label>Home page text <input name="hero_text" value="{{ form.hero_text }}"></label>
+  <label>Announcement bar <input name="announcement" value="{{ form.announcement }}"><small>Optional, shown at the top of every page.</small></label>
+  <label>Delivery and payment note <input name="delivery_note" value="{{ form.delivery_note }}"></label>
+  <label>Phone <input name="phone" value="{{ form.phone }}"></label>
+  <label>Email <input name="email" type="email" value="{{ form.email }}"></label>
+  <label>Instagram username <input name="instagram" value="{{ form.instagram }}"></label>
+  <label>Address <textarea name="address" rows="3">{{ form.address }}</textarea></label>
+  <label>Business and manufacturer details <textarea name="business_details" rows="3">{{ form.business_details }}</textarea><small>Shown at the bottom of every page.</small></label>
+  <button>Save settings</button>
+</form>
+{% endblock %}

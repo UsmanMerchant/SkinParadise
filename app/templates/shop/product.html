@@ -1,0 +1,46 @@
+{% extends "shop/base.html" %}
+{% from "shop/_card.html" import card, price with context %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block description %}{{ p.summary or p.name ~ ' from Skinparadise' }}{% endblock %}
+{% block og_image %}{% if p.image %}{{ full_url(url_for('shop.media', name=p.image ~ '-large.webp')) }}{% else %}{{ super() }}{% endif %}{% endblock %}
+{% block content %}
+<article class="wrap product">
+  <div class="gallery">
+    <div class="frame">
+      {% if photos %}<img data-main src="{{ url_for('shop.media', name=photos[0].filename ~ '-large.webp') }}" alt="{{ p.name }}">
+      {% else %}<img class="placeholder" src="{{ asset('img/placeholder.svg') }}" alt="Photo coming soon">{% endif %}
+    </div>
+    {% if photos|length > 1 %}
+    <div class="thumbs">
+      {% for ph in photos %}<button type="button" data-photo="{{ url_for('shop.media', name=ph.filename ~ '-large.webp') }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><img src="{{ url_for('shop.media', name=ph.filename ~ '-small.webp') }}" alt="Photo {{ loop.index }}"></button>{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  <div class="details">
+    <p><a href="{{ url_for('shop.category', slug=p.category_slug) }}">{{ p.category_name }}</a></p>
+    <h1>{{ p.name }}</h1>
+    {% if p.size %}<p class="card-size">{{ p.size }}</p>{% endif %}
+    {{ price(p) }}
+    {% if p.summary %}<p class="intro">{{ p.summary }}</p>{% endif %}
+    <div class="buy">
+      {% if p.in_stock %}<button type="button" class="button" data-add="{{ p.id }}" data-name="{{ p.name }}" hidden>Add to order list</button>
+      {% else %}<p class="sold-out">Out of stock</p>{% endif %}
+      {% if site.whatsapp %}
+      {% set ask = 'Hello Skinparadise, I have a question about ' ~ p.name ~ (' (' ~ p.size ~ ')' if p.size else '') ~ ': ' ~ full_url(request.path) %}
+      <a class="button outline" target="_blank" rel="noopener" href="https://wa.me/{{ site.whatsapp }}?text={{ ask|urlencode }}">Ask on WhatsApp</a>
+      {% endif %}
+    </div>
+    <p class="note">{{ site.delivery_note }}</p>
+    {% for label, text in [('About this product', p.description), ('Suited for', p.suited_for), ('Ingredients', p.ingredients), ('How to use', p.how_to_use)] if text %}
+    <details {% if loop.first %}open{% endif %}><summary>{{ label }}</summary><div>{{ text|richtext }}</div></details>
+    {% endfor %}
+  </div>
+</article>
+{% if related %}
+<section class="wrap section">
+  <h2>More {{ p.category_name|lower }}</h2>
+  <ul class="grid">{% for r in related %}{{ card(r) }}{% endfor %}</ul>
+</section>
+{% endif %}
+<script type="application/ld+json">{{ schema|tojson }}</script>
+{% endblock %}
