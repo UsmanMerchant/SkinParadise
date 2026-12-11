@@ -4,6 +4,7 @@
     <span class="frame">
       {% if p.image %}<img src="{{ url_for('shop.media', name=p.image ~ '-small.webp') }}" alt="" loading="lazy">
       {% else %}<img class="placeholder" src="{{ asset('img/placeholder.svg') }}" alt="" loading="lazy">{% endif %}
+      {% if p.is_new %}<span class="badge">New</span>{% endif %}
     </span>
     <span class="card-name">{{ p.name }}</span>
     <span class="card-size">{{ p.size }}</span>
@@ -24,6 +25,7 @@
 {% endmacro %}
 
 {% macro add_button(p) %}
-{% if p.in_stock %}<button type="button" class="button small" data-add="{{ p.id }}" data-name="{{ p.name }}" hidden>Add<span class="sr"> {{ p.name }}</span></button>
+{% if p.coming_soon %}<span class="soon">Coming soon</span>
+{% elif p.in_stock %}<button type="button" class="button small" data-add="{{ p.id }}" data-name="{{ p.name }}" hidden>Add<span class="sr"> {{ p.name }}</span></button>
 {% else %}<span class="sold-out">Out of stock</span>{% endif %}
 {% endmacro %}

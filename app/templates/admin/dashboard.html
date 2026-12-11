@@ -9,7 +9,7 @@
   <li>
     {% if p.image %}<img src="{{ url_for('shop.media', name=p.image ~ '-small.webp') }}" alt="">{% else %}<span class="noimg">No photo</span>{% endif %}
     <div><a href="{{ url_for('admin.edit_product', product_id=p.id) }}">{{ p.name }}</a>
-      <small>{{ p.category_name }}, {{ p.price|money or 'no price' }}{% if not p.visible or not p.category_visible %}, hidden{% endif %}</small></div>
+      <small>{{ p.category_name }}, {{ p.price|money or 'no price' }}{% if not p.visible or not p.category_visible %}, hidden{% endif %}{% if p.coming_soon %}, coming soon{% endif %}</small></div>
     <form method="post" action="{{ url_for('admin.toggle_stock', product_id=p.id) }}">
       <input type="hidden" name="csrf" value="{{ csrf_token() }}">
       <button class="chip {{ 'on' if p.in_stock else 'off' }}" title="Tap to change">{{ 'In stock' if p.in_stock else 'Out of stock' }}</button>

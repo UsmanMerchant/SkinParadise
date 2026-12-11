@@ -4,7 +4,7 @@
 <h1>{{ 'Edit product' if product_id else 'Add product' }}</h1>
 <form method="post" enctype="multipart/form-data" class="box">
   <input type="hidden" name="csrf" value="{{ csrf_token() }}">
-  <label>Name <input name="name" value="{{ form.name }}" required maxlength="100"></label>
+  <label>Name <input name="name" value="{{ form.name }}" required maxlength="100"><small>Selling another size? Add it as a separate product with exactly the same name and a different size. They are linked as “Other sizes”.</small></label>
   <label>Category <select name="category_id" required>{% for c in categories %}<option value="{{ c.id }}" {% if c.id == form.category_id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label>
   <div class="two">
     <label>Selling price ₹ <input name="price" value="{{ form.price if form.price is not none }}" inputmode="decimal"><small>Leave empty to show “Ask for price”.</small></label>
@@ -25,7 +25,10 @@
     <label>Add photos <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple></label>
   </fieldset>
   <label class="check"><input type="checkbox" name="in_stock" {% if form.in_stock %}checked{% endif %}> In stock</label>
+  <label class="check"><input type="checkbox" name="coming_soon" {% if form.coming_soon %}checked{% endif %}> Coming soon: show it, but customers can't order it yet. They can ask to be told when it is ready.</label>
+  <label>Bulk price note (optional) <input name="bulk_note" value="{{ form.bulk_note or '' }}" maxlength="300" placeholder="For example: special price on 12 or more"><small>Shown on the product page next to the bulk quote button.</small></label>
   <label class="check"><input type="checkbox" name="visible" {% if form.visible %}checked{% endif %}> Show in the shop</label>
+  <label class="check"><input type="checkbox" name="new_launch" {% if form.new_launch %}checked{% endif %}> New launch: show a “New” badge and list it under “New arrivals” for 30 days</label>
   <label class="check"><input type="checkbox" name="featured" {% if form.featured %}checked{% endif %}> Show under “Our picks” on the home page</label>
   <label>Sort order <input name="position" type="number" value="{{ form.position or 0 }}"><small>Lower numbers appear first.</small></label>
   <button>Save product</button>

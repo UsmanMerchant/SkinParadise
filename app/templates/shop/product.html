@@ -18,12 +18,24 @@
   </div>
   <div class="details">
     <p><a href="{{ url_for('shop.category', slug=p.category_slug) }}">{{ p.category_name }}</a></p>
+    {% if p.is_new %}<span class="badge">New</span>{% endif %}
     <h1>{{ p.name }}</h1>
     {% if p.size %}<p class="card-size">{{ p.size }}</p>{% endif %}
+    {% if sizes %}
+    <div class="sizes"><span>Other sizes:</span>
+      {% for s in sizes %}<a href="{{ url_for('shop.product', slug=s.slug) }}">{{ s.size or 'Other' }}{% if s.price is not none %} · {{ s.price|money }}{% endif %}</a>{% endfor %}
+    </div>
+    {% endif %}
     {{ price(p) }}
     {% if p.summary %}<p class="intro">{{ p.summary }}</p>{% endif %}
     <div class="buy">
-      {% if p.in_stock %}<button type="button" class="button" data-add="{{ p.id }}" data-name="{{ p.name }}" hidden>Add to order list</button>
+      {% set label = p.name ~ (' (' ~ p.size ~ ')' if p.size else '') %}
+      {% if p.coming_soon %}<p class="soon">Coming soon</p>
+        {% if site.whatsapp %}
+        {% set notify = 'Hello Skinparadise, please tell me when ' ~ label ~ ' is ready: ' ~ full_url(request.path) %}
+        <a class="button" target="_blank" rel="noopener" href="https://wa.me/{{ site.whatsapp }}?text={{ notify|urlencode }}">Tell me when it is ready</a>
+        {% endif %}
+      {% elif p.in_stock %}<button type="button" class="button" data-add="{{ p.id }}" data-name="{{ p.name }}" hidden>Add to order list</button>
       {% else %}<p class="sold-out">Out of stock</p>{% endif %}
       {% if site.whatsapp %}
       {% set ask = 'Hello Skinparadise, I have a question about ' ~ p.name ~ (' (' ~ p.size ~ ')' if p.size else '') ~ ': ' ~ full_url(request.path) %}
@@ -31,6 +43,11 @@
       {% endif %}
     </div>
     <p class="note">{{ site.delivery_note }}</p>
+    <div class="bulk">
+      <strong>Buying in bulk or for gifts?</strong>
+      {% if p.bulk_note %}<p>{{ p.bulk_note }}</p>{% endif %}
+      <p>{% if site.whatsapp %}{% set bulk = 'Hello Skinparadise, I would like a bulk quote for ' ~ label ~ ' (' ~ full_url(request.path) ~ ').\nQuantity: \nNeeded by: ' %}<a target="_blank" rel="noopener" href="https://wa.me/{{ site.whatsapp }}?text={{ bulk|urlencode }}">Ask for a bulk quote on WhatsApp</a> · {% endif %}<a href="{{ url_for('shop.page', slug='bulk') }}">How bulk orders work</a></p>
+    </div>
     {% for label, text in [('About this product', p.description), ('Suited for', p.suited_for), ('Ingredients', p.ingredients), ('How to use', p.how_to_use)] if text %}
     <details {% if loop.first %}open{% endif %}><summary>{{ label }}</summary><div>{{ text|richtext }}</div></details>
     {% endfor %}

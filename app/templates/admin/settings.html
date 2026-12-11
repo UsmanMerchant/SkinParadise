@@ -6,8 +6,14 @@
   <input type="hidden" name="csrf" value="{{ csrf_token() }}">
   <h2>Logo</h2>
   {% if form.logo %}<img src="{{ url_for('shop.media', name=form.logo) }}" alt="Current logo" style="max-height:80px;max-width:100%;justify-self:start">{% endif %}
-  <label>Upload a logo <input type="file" name="logo" accept="image/png,image/jpeg,image/webp"><small>A PNG with a transparent background works best. It sits on a white header.</small></label>
+  <label>Upload a logo <input type="file" name="logo" accept="image/png,image/jpeg,image/webp"><small>A PNG with a transparent background works best, at least 300 px high (600 px or more is ideal). Empty margins are trimmed automatically.</small></label>
   <label class="check"><input type="checkbox" name="has_name" {% if form.logo_has_name %}checked{% endif %}> My logo already includes the name “Skinparadise”</label>
+  <label>Logo size in the header
+    <select name="logo_size">
+      {% for value, text in [("small", "Small"), ("medium", "Medium"), ("large", "Large"), ("xlarge", "Extra large")] %}
+      <option value="{{ value }}" {% if (form.logo_size or "large") == value %}selected{% endif %}>{{ text }}</option>
+      {% endfor %}
+    </select></label>
   {% if form.logo %}<label class="check"><input type="checkbox" name="remove"> Remove my logo and use the original</label>{% endif %}
   <button>Save logo</button>
 </form>

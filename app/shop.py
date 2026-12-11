@@ -5,22 +5,26 @@ from flask import (Blueprint, Response, abort, current_app, jsonify, render_temp
                    request, send_from_directory, url_for)
 from markupsafe import Markup, escape
 
-from .db import get_db, settings
+from .db import NEW_DAYS, get_db, settings
 
 bp = Blueprint("shop", __name__)
 
-PRODUCT_SQL = """
+# Works on old SQLite too (unixepoch() needs 3.38; Ubuntu 22.04 has 3.37).
+IS_NEW = f"(p.new_since > CAST(strftime('%s', 'now') AS INTEGER) - {NEW_DAYS * 86400})"
+PRODUCT_SQL = f"""
 SELECT p.*, c.name AS category_name, c.slug AS category_slug,
+  {IS_NEW} AS is_new,
+  (p.in_stock AND NOT p.coming_soon) AS can_order,
   (SELECT filename FROM images i WHERE i.product_id = p.id
     ORDER BY i.position, i.id LIMIT 1) AS image
 FROM products p JOIN categories c ON c.id = p.category_id
 WHERE p.visible = 1 AND c.visible = 1
 """
-ORDER_SQL = " ORDER BY p.in_stock DESC, p.position, c.position, p.name"
+ORDER_SQL = " ORDER BY can_order DESC, p.coming_soon DESC, p.position, c.position, p.name"
 
 
-def products(where="", args=(), limit=""):
-    return get_db().execute(PRODUCT_SQL + where + ORDER_SQL + limit, args).fetchall()
+def products(where="", args=(), limit="", order=ORDER_SQL):
+    return get_db().execute(PRODUCT_SQL + where + order + limit, args).fetchall()
 
 
 def full_url(path):
@@ -79,7 +83,8 @@ def home():
     for p in products():
         if p["image"]:
             covers.setdefault(p["category_id"], p["image"])
-    return render_template("shop/home.html", featured=featured, covers=covers)
+    arrivals = products(" AND " + IS_NEW, order=" ORDER BY p.new_since DESC", limit=" LIMIT 8")
+    return render_template("shop/home.html", featured=featured, covers=covers, arrivals=arrivals)
 
 
 @bp.get("/shop")
@@ -114,8 +119,10 @@ def product(slug):
     photos = get_db().execute(
         "SELECT filename FROM images WHERE product_id = ? ORDER BY position, id",
         (item["id"],)).fetchall()
-    related = products(" AND p.category_id = ? AND p.id != ?",
-                       (item["category_id"], item["id"]), " LIMIT 4")
+    sizes = products(" AND lower(p.name) = lower(?) AND p.id != ?", (item["name"], item["id"]),
+                     order=" ORDER BY p.price IS NULL, p.price, p.size")
+    related = products(" AND p.category_id = ? AND lower(p.name) != lower(?)",
+                       (item["category_id"], item["name"]), " LIMIT 4")
     schema = {"@context": "https://schema.org", "@type": "Product", "name": item["name"],
               "description": item["summary"] or item["name"],
               "brand": {"@type": "Brand", "name": "Skinparadise"}}
@@ -125,10 +132,10 @@ def product(slug):
     if item["price"] is not None:
         schema["offers"] = {
             "@type": "Offer", "priceCurrency": "INR", "price": f"{item['price'] / 100:.2f}",
-            "availability": "https://schema.org/" + ("InStock" if item["in_stock"] else "OutOfStock"),
+            "availability": "https://schema.org/" + ("InStock" if item["can_order"] else "OutOfStock"),
             "url": full_url(url_for("shop.product", slug=slug)),
         }
-    return render_template("shop/product.html", p=item, photos=photos, related=related,
+    return render_template("shop/product.html", p=item, photos=photos, related=related, sizes=sizes,
                            schema=schema)
 
 
@@ -145,7 +152,7 @@ def api_products():
     found = products(f" AND p.id IN ({','.join('?' * len(ids))})", ids) if ids else []
     return jsonify([{
         "id": p["id"], "name": p["name"], "size": p["size"], "price": p["price"],
-        "inStock": bool(p["in_stock"]),
+        "inStock": bool(p["can_order"]), "isNew": bool(p["is_new"]),
         "url": url_for("shop.product", slug=p["slug"]),
         "image": url_for("shop.media", name=f"{p['image']}-small.webp") if p["image"]
         else url_for("static", filename="img/placeholder.svg"),

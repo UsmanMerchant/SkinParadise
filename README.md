@@ -59,8 +59,13 @@ Open https://skinparadise.in/admin. Caddy gets the HTTPS certificate automatical
 | Add a product and photos | Admin > Products > Add product |
 | Mark something out of stock | Tap its stock label in Products |
 | Set the WhatsApp number | Admin > Settings |
-| Change the logo | Admin > Settings > Logo |
+| Change the logo | Admin > Settings > Logo (PNG, at least 300 px high, 600+ is best) |
 | Edit About, FAQ and policies | Admin > Pages |
+| Mark a new launch | Tick "New launch" on the product (badge shows for 30 days) |
+| Show a product that is not ready | Tick "Coming soon" on the product |
+| Offer another size | Add a product with exactly the same name and a different size |
+| Add a bulk price hint | "Bulk price note" on the product; edit Admin > Pages > Bulk and gift orders |
+| Change how big the logo is | Admin > Settings > Logo size |
 | Download a backup | Admin > Account |
 
 Work through the "Before you launch" box on the admin home page. Then place a test order from a phone.
@@ -74,7 +79,16 @@ Upload a few photos at a time (30 MB in total per save).
 - Restore: `sudo bash /opt/skinparadise/deploy/restore.sh FILE`
 
 ## Updating the website code
-Upload the new zip, unzip it, and run `sudo bash deploy/install.sh` again. Products and photos are kept.
+1. Change the files in `~/skinparadise` (or unzip an update over it with `unzip -o`).
+2. Check what changed: `git status` and `git diff`.
+3. Put it live: `bash deploy/update.sh`
+   It copies the code into `/opt/skinparadise`, installs packages, restarts the site and checks it answers.
+   Products, photos and settings in `/var/lib/skinparadise` are not touched.
+   New database columns are added automatically on start-up.
+4. Save it to GitHub: `git add -A && git commit -m "What changed" && git push`
+
+Never edit `/opt/skinparadise` directly: the next update overwrites it.
+Use `sudo bash deploy/install.sh` only for first-time setup or to repair the server.
 
 ## If something is wrong
 

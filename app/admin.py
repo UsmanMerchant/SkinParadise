@@ -14,7 +14,7 @@ from flask import (Blueprint, abort, current_app, flash, redirect, render_templa
 from werkzeug.security import check_password_hash
 
 from . import images
-from .db import (DEFAULT_SETTINGS, get_db, set_admin_password, set_setting, settings,
+from .db import (DEFAULT_SETTINGS, NEW_DAYS, get_db, set_admin_password, set_setting, settings,
                  unique_slug)
 
 bp = Blueprint("admin", __name__)
@@ -116,7 +116,7 @@ def parse_position(text):
 
 
 TEXT_LIMITS = {"name": 100, "size": 40, "summary": 160, "description": 4000,
-               "ingredients": 2000, "how_to_use": 2000, "suited_for": 200}
+               "ingredients": 2000, "how_to_use": 2000, "suited_for": 200, "bulk_note": 300}
 
 
 @bp.route("/product/new", methods=["GET", "POST"])
@@ -136,6 +136,9 @@ def edit_product(product_id=None):
     photos = conn.execute("SELECT * FROM images WHERE product_id = ? ORDER BY position, id",
                           (product_id,)).fetchall()
     form = dict(row) if row else {"visible": 1, "in_stock": 1}
+    now = int(time.time())
+    was_new = bool(row) and row["new_since"] > now - NEW_DAYS * 86400
+    form["new_launch"] = was_new if row else True
     for key in ("price", "mrp"):
         if form.get(key) is not None:
             form[key] = f"{form[key] / 100:.2f}".removesuffix(".00")
@@ -143,10 +146,14 @@ def edit_product(product_id=None):
     if request.method == "POST":
         errors = []
         data = {k: request.form.get(k, "").strip()[:n] for k, n in TEXT_LIMITS.items()}
-        for key in ("visible", "in_stock", "featured"):
+        for key in ("visible", "in_stock", "featured", "coming_soon"):
             data[key] = 1 if request.form.get(key) else 0
         data["position"] = parse_position(request.form.get("position", ""))
-        form = {**form, **data, "price": request.form.get("price", ""),
+        if not request.form.get("new_launch"):
+            data["new_since"] = 0
+        else:  # keep the original launch date while it is still new
+            data["new_since"] = row["new_since"] if was_new else now
+        form = {**form, **data, "new_launch": bool(request.form.get("new_launch")), "price": request.form.get("price", ""),
                 "mrp": request.form.get("mrp", ""),
                 "category_id": request.form.get("category_id", type=int)}
         data["category_id"] = form["category_id"]
@@ -312,6 +319,9 @@ def shop_settings():
     return render_template("admin/settings.html", form=form)
 
 
+LOGO_SIZES = ("small", "medium", "large", "xlarge")
+
+
 @bp.post("/logo")
 @login_required
 def logo():
@@ -321,17 +331,21 @@ def logo():
         new = ""
     elif upload and upload.filename:
         try:
-            new = images.save_logo(upload)
+            new, warning = images.save_logo(upload)
         except images.BadImage as exc:
             flash(str(exc), "error")
             return redirect(url_for("admin.shop_settings"))
+        if warning:
+            flash(warning, "error")
     else:
         new = old
+    size = request.form.get("logo_size", "large")
     set_setting("logo", new)
     set_setting("logo_has_name", "1" if request.form.get("has_name") else "")
+    set_setting("logo_size", size if size in LOGO_SIZES else "large")
     get_db().commit()
     if old and old != new:
-        (current_app.config["DATA_DIR"] / "uploads" / old).unlink(missing_ok=True)
+        images.delete_logo(old)
     flash("Logo saved.", "ok")
     return redirect(url_for("admin.shop_settings"))
 
@@ -396,8 +410,9 @@ def backup():
         target.close()
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_STORED) as zf:
             zf.write(copy, "shop.db")
-            for photo in (data / "uploads").glob("*.webp"):
-                zf.write(photo, f"uploads/{photo.name}")
+            for photo in sorted((data / "uploads").glob("*")):
+                if photo.suffix in (".webp", ".png"):
+                    zf.write(photo, f"uploads/{photo.name}")
     archive.seek(0)
     return send_file(archive, mimetype="application/zip", as_attachment=True,
                      download_name=f"skinparadise-backup-{time.strftime('%Y-%m-%d')}.zip")

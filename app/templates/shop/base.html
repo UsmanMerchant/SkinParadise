@@ -11,7 +11,7 @@
   <meta property="og:image" content="{% block og_image %}{{ full_url(url_for('static', filename='img/share.png')) }}{% endblock %}">
   <meta name="theme-color" content="#17463a">
   {% if request.endpoint and request.endpoint != 'shop.order' %}<link rel="canonical" href="{{ full_url(request.path) }}">{% else %}<meta name="robots" content="noindex">{% endif %}
-  {% if site.logo %}<link rel="icon" href="{{ url_for('shop.media', name=site.logo) }}" type="image/webp">{% else %}<link rel="icon" href="{{ asset('img/icon.svg') }}" type="image/svg+xml">{% endif %}
+  {% if site.logo %}<link rel="icon" href="{{ url_for('shop.media', name=site.logo.replace('.webp', '-icon.png')) }}" type="image/png"><link rel="apple-touch-icon" href="{{ url_for('shop.media', name=site.logo.replace('.webp', '-icon.png')) }}">{% else %}<link rel="icon" href="{{ asset('img/icon.svg') }}" type="image/svg+xml">{% endif %}
   <link rel="preload" href="{{ url_for('static', filename='fonts/fraunces-latin-500-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ asset('css/shop.css') }}">
   <script src="{{ asset('js/shop.js') }}" defer></script>
@@ -22,7 +22,7 @@
   <header class="header">
     <div class="wrap header-row">
       <a class="logo" href="{{ url_for('shop.home') }}">
-        {% if site.logo %}<img class="{{ 'logo-full' if site.logo_has_name else 'logo-mark' }}" src="{{ url_for('shop.media', name=site.logo) }}" alt="{{ 'Skinparadise' if site.logo_has_name else '' }}">{% if not site.logo_has_name %}Skinparadise{% endif %}
+        {% if site.logo %}<img class="{{ 'logo-full' if site.logo_has_name else 'logo-mark' }} logo-{{ site.logo_size or 'large' }}" src="{{ url_for('shop.media', name=site.logo) }}" alt="{{ 'Skinparadise' if site.logo_has_name else '' }}">{% if not site.logo_has_name %}Skinparadise{% endif %}
         {% else %}<img src="{{ asset('img/icon.svg') }}" alt="" width="34" height="34">Skinparadise{% endif %}
       </a>
       <a class="order-link" href="{{ url_for('shop.order') }}">Order list <span class="count" data-count>0</span></a>

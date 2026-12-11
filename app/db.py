@@ -31,7 +31,10 @@ CREATE TABLE IF NOT EXISTS products (
   in_stock INTEGER NOT NULL DEFAULT 1,
   visible INTEGER NOT NULL DEFAULT 1,
   featured INTEGER NOT NULL DEFAULT 0,
-  position INTEGER NOT NULL DEFAULT 0
+  position INTEGER NOT NULL DEFAULT 0,
+  new_since INTEGER NOT NULL DEFAULT 0,  -- unix time; shown as "New" for 30 days
+  coming_soon INTEGER NOT NULL DEFAULT 0, -- visible, but cannot be ordered yet
+  bulk_note TEXT NOT NULL DEFAULT ''      -- e.g. "10% off on 12 or more"
 );
 CREATE TABLE IF NOT EXISTS images (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -47,6 +50,26 @@ CREATE TABLE IF NOT EXISTS login_failures (ip TEXT NOT NULL, at INTEGER NOT NULL
 CREATE INDEX IF NOT EXISTS products_category ON products(category_id);
 CREATE INDEX IF NOT EXISTS images_product ON images(product_id);
 """
+
+# Columns added after the first release. Old databases get them on start-up,
+# so existing products and photos are kept.
+UPGRADES = {
+    "products": {
+        "new_since": "INTEGER NOT NULL DEFAULT 0",
+        "coming_soon": "INTEGER NOT NULL DEFAULT 0",
+        "bulk_note": "TEXT NOT NULL DEFAULT ''",
+    },
+}
+NEW_DAYS = 30
+
+
+def upgrade(conn):
+    for table, columns in UPGRADES.items():
+        have = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
+        for name, kind in columns.items():
+            if name not in have:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {kind}")
+
 
 DEFAULT_SETTINGS = {
     "whatsapp": "",
@@ -89,6 +112,17 @@ Our web server may keep technical logs, such as IP addresses, to run and protect
     ("terms", "Terms", """Products and prices on this website may change. An order is accepted only when we confirm it on WhatsApp.
 
 [Add your business name, address and any other terms.]"""),
+    ("bulk", "Bulk and gift orders", """We make soaps, shampoo and oil in small batches, so we can put together orders for weddings, festivals, return gifts, corporate gifting and shops.
+
+## How to ask for a quote
+
+Message us on WhatsApp with the products you want, how many, and the date you need them by. We reply with a price, packing options and a delivery date.
+
+## Good to know
+
+- Minimum order: [number] pieces.
+- Please give us [number] days for bulk orders, as each batch is made by hand.
+- [Custom labels or gift packing, if you offer them.]"""),
 ]
 
 
@@ -112,6 +146,7 @@ def init_app(app):
         conn = get_db()
         conn.execute("PRAGMA journal_mode = WAL")
         conn.executescript(SCHEMA)
+        upgrade(conn)
         conn.executemany(
             "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
             DEFAULT_SETTINGS.items(),

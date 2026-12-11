@@ -12,6 +12,13 @@
   </div>
 </section>
 
+{% if arrivals %}
+<section class="wrap section">
+  <h2>New arrivals</h2>
+  <ul class="grid">{% for p in arrivals %}{{ card(p) }}{% endfor %}</ul>
+</section>
+{% endif %}
+
 {% if nav_categories %}
 <section class="wrap section">
   <h2>Shop by category</h2>

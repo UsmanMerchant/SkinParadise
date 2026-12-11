@@ -128,3 +128,14 @@ details div{overflow-wrap:anywhere}
   .logo{font-size:1.3rem}
 }
 @media (max-width:760px){.logo-mark{height:48px}.logo-full{height:64px}}
+.logo-mark.logo-small{height:40px}.logo-full.logo-small{height:48px}
+.logo-mark.logo-medium{height:52px}.logo-full.logo-medium{height:64px}
+.logo-mark.logo-xlarge{height:80px;max-width:160px}.logo-full.logo-xlarge{height:100px;max-width:min(440px,60vw)}
+@media (max-width:760px){.logo-mark.logo-small{height:36px}.logo-full.logo-small{height:44px}.logo-mark.logo-medium{height:42px}.logo-full.logo-medium{height:54px}.logo-mark.logo-xlarge{height:56px}.logo-full.logo-xlarge{height:76px}}
+.badge{display:inline-block;width:fit-content;background:var(--marigold);color:var(--ink);font-weight:600;font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;border-radius:99px;padding:2px 10px;margin-top:8px}
+
+.soon{color:var(--leaf);font-weight:600;margin:0;font-style:italic}
+.sizes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 12px}.sizes span{color:var(--soft)}
+.sizes a{border:1px solid var(--line);border-radius:99px;padding:4px 12px;text-decoration:none;background:var(--white)}
+.bulk{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:16px}.bulk p{margin:.3em 0 0}
+.frame{position:relative}.frame .badge{position:absolute;left:10px;bottom:10px;margin:0}
