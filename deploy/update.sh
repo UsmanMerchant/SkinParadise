@@ -38,7 +38,7 @@ fi
 echo "== Restarting"
 sudo systemctl restart skinparadise
 for _ in $(seq 1 30); do
-  if curl -fsS -o /dev/null http://127.0.0.1:8000/; then
+  if curl -fsS -o /dev/null http://127.0.0.1:8000/ 2>/dev/null 2>/dev/null; then
     echo "Updated. The site is running."
     exit 0
   fi
